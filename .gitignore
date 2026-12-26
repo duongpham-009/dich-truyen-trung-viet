@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.tmp
+*.zip
+.DS_Store
+Thumbs.db
+
+# Không đưa raw hay bản dịch lên repo skill
+hop-raw/
+du-an/
