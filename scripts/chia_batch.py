@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Chia batch tuần tự, kiểm bản dịch, liệt kê đoạn để trống và đoạn chờ xác nhận tuổi.
+"""Duyệt hồ sơ nhân vật, chia batch tuần tự, kiểm bản dịch, liệt kê đoạn chưa dịch.
 
+  python chia_batch.py ho-so    <du-an/Tên>                      # tạo HO_SO.md; chạy lại để kiểm
+  python chia_batch.py chot-ho-so <du-an/Tên> --xac-nhan "<nguyên văn câu người dùng đồng ý>"
   python chia_batch.py tao      <du-an/Tên> [--kich-thuoc 10]
   python chia_batch.py bat-dau  <du-an/Tên> --batch 1
   python chia_batch.py danh-so  <du-an/Tên> --chuong 12          # in raw kèm số đoạn
@@ -9,6 +11,7 @@
   python chia_batch.py tong-ket <du-an/Tên> [--lop dich]
   python chia_batch.py cap-nhat-raw <du-an/Tên> --chuong 12      # chỉ khi người dùng tự thay raw
 
+tao và bat-dau chỉ chạy khi người dùng đã duyệt HO_SO.md.
 Công cụ không bao giờ sửa raw hay bản dịch. Số đoạn bản dịch được phép khác raw.
 """
 import argparse
@@ -28,6 +31,11 @@ ASK = 'Chờ xác nhận tuổi'
 EDGE = ' \t\r　\ufeff'
 MANIFEST = 'batches/manifest.json'
 REPORT = 'DOAN_DE_TRONG.md'
+PROFILE = 'HO_SO.md'
+APPROVAL = 'HO_SO.duyet.json'
+SECTIONS = ['Nhật ký đọc raw', 'Dòng thời gian', 'Bảng nhân vật', 'Bảng quan hệ và xưng hô',
+            'Thuật ngữ', 'Cần người dùng chốt']
+MISMATCH = 'lệch có chủ ý'
 
 
 def now():
@@ -92,6 +100,88 @@ def folder(root, batch):
 
 def fmt_range(a, b):
     return f'{a}' if a == b else f'{a}–{b}'
+
+
+def table(section):
+    rows = [[c.strip() for c in s.strip().strip('|').split('|')]
+            for s in section.splitlines() if s.strip().startswith('|')]
+    return [r for r in rows[1:] if not all(re.fullmatch(r':?-+:?', c) for c in r)]
+
+
+def address_pair(cell):
+    """'tôi – cậu' → ('tôi', 'cậu')"""
+    m = re.match(r'(.+?)\s+[–-]\s+([^,;(]+)', cell)
+    return (m.group(1).strip().lower(), m.group(2).strip().lower()) if m else None
+
+
+def check_relation(r):
+    where = f"bảng quan hệ, '{' / '.join(r[:2])}'"
+    if len(r) != 7 or not all(r):
+        return [f'{where}: phải đủ 7 cột, không để trống']
+    out = []
+    if not re.search(r'ch\s*\d+', r[6]):
+        out.append(f'{where}: bằng chứng thiếu số chương')
+    pair = [x.strip() for x in r[0].split('↔')]
+    ab, ba = address_pair(r[3]), address_pair(r[4])
+    if len(pair) != 2 or not ab or not ba:
+        return out + [f"{where}: cặp ghi 'A ↔ B', xưng hô ghi 'xưng – gọi'"]
+    older = r[2].split('(')[0].strip().lower()
+    if older not in [x.lower() for x in pair] + ['bằng tuổi', 'không rõ']:
+        out.append(f"{where}: cột 'Ai lớn tuổi hơn' ghi đúng tên một người trong cặp, 'bằng tuổi' hoặc 'không rõ'")
+    if MISMATCH in r[6].lower():
+        return out
+    if any(set(x) in ({'anh', 'em'}, {'chị', 'em'}) for x in (ab, ba)) and ab != ba[::-1]:
+        out.append(f'{where}: hai chiều không khớp ({r[3]} / {r[4]})')
+    for old, young, by_old, by_young in ((*pair, ab, ba), (*pair[::-1], ba, ab)):
+        if older == old.lower() and {by_young[0], by_old[1]} & {'anh', 'chị'}:
+            out.append(f"{where}: {old} lớn tuổi hơn mà {young} lại được gọi 'anh' hoặc 'chị'")
+    return out
+
+
+def check_profile(root):
+    path = root / PROFILE
+    if not path.is_file():
+        return [f'chưa có {path}; chạy lệnh ho-so']
+    text = path.read_text(encoding='utf-8-sig')
+    found = dict(re.findall(r'^## (?:\d+\. )?(.+?)[ \t]*\n(.*?)(?=^## |\Z)', text, re.M | re.S))
+    out = [f'thiếu mục hoặc mục trống: {s}' for s in SECTIONS if not re.search(r'^\s*[-|]', found.get(s, ''), re.M)]
+    if re.search(r'<[^>\n]+>', text):
+        out.append('còn chỗ mẫu trong ngoặc nhọn chưa điền')
+    read = set()
+    for a, b, note in re.findall(r'^- ch\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*:[ \t]*(.*)$', found.get(SECTIONS[0], ''), re.M):
+        a, b = int(a), int(b or a)
+        if b - a + 1 > 10:
+            out.append(f'nhật ký ch {fmt_range(a, b)}: quá 10 chương một dòng')
+        if len(note.strip()) < 15:
+            out.append(f'nhật ký ch {fmt_range(a, b)}: ghi quá sơ sài')
+        read |= set(range(a, b + 1))
+    missing = sorted(set(chapters_in(root / 'raw')) - read)
+    if missing:
+        out.append(f'nhật ký chưa ghi {len(missing)} chương raw: {missing[:12]}')
+    people, relations = table(found.get('Bảng nhân vật', '')), table(found.get('Bảng quan hệ và xưng hô', ''))
+    if not people:
+        out.append('bảng nhân vật trống')
+    for r in people:
+        if len(r) != 7 or not all(r):
+            out.append(f"bảng nhân vật, dòng '{r[0]}': phải đủ 7 cột, không để trống")
+        elif not re.search(r'không rõ|người dùng xác nhận|ch\s*\d+', r[4], re.I):
+            out.append(f"bảng nhân vật, '{r[1]}': tuổi thiếu căn cứ (số chương, hoặc 'không rõ')")
+    if not relations:
+        out.append('bảng quan hệ trống')
+    for r in relations:
+        out += check_relation(r)
+    if 'CHỜ CHỐT' in found.get('Cần người dùng chốt', ''):
+        out.append('còn mục CHỜ CHỐT chưa có câu trả lời của người dùng')
+    return out
+
+
+def require_approval(root):
+    path = root / APPROVAL
+    log = json.loads(path.read_text(encoding='utf-8-sig'))['lan_duyet'] if path.is_file() else []
+    if not log:
+        fail(f'người dùng chưa duyệt {PROFILE}: đọc hết raw, lập hồ sơ (lệnh ho-so), gửi duyệt rồi chạy chot-ho-so')
+    if not (root / PROFILE).is_file() or log[-1]['sha256'] != digest(root / PROFILE):
+        fail(f'{PROFILE} đã đổi hoặc mất sau khi duyệt: gửi người dùng xem phần đổi rồi chạy lại chot-ho-so')
 
 
 def check_chapter(no, raw_path, vi_path, sha):
@@ -195,6 +285,38 @@ def show(errors, warns, blanks):
         sys.exit(1)
 
 
+def cmd_ho_so(a):
+    root = Path(a.du_an)
+    if not chapters_in(root / 'raw'):
+        fail(f'không có raw/chuong_NNN.txt trong {root}')
+    path = root / PROFILE
+    if not path.exists():
+        sample = Path(__file__).resolve().parent.parent / 'templates' / 'HO_SO_MAU.md'
+        write(path, sample.read_text(encoding='utf-8-sig').replace('<Tên truyện>', root.resolve().name))
+        print(f'Đã tạo {path}. Đọc hết raw rồi điền; chưa được dịch.')
+        return
+    problems = check_profile(root)
+    if problems:
+        print('\n'.join('- ' + x for x in problems))
+        fail('hồ sơ chưa đủ')
+    print('HỒ SƠ: ĐỦ. Gửi người dùng duyệt; có trả lời mới chạy chot-ho-so.')
+
+
+def cmd_chot_ho_so(a):
+    root = Path(a.du_an)
+    problems = check_profile(root)
+    if problems:
+        print('\n'.join('- ' + x for x in problems))
+        fail('hồ sơ chưa đủ, chưa thể chốt')
+    if not a.xac_nhan.strip():
+        fail('--xac-nhan phải là nguyên văn câu người dùng đồng ý')
+    path = root / APPROVAL
+    log = json.loads(path.read_text(encoding='utf-8-sig'))['lan_duyet'] if path.is_file() else []
+    log.append({'sha256': digest(root / PROFILE), 'luc': now(), 'xac_nhan': a.xac_nhan.strip()})
+    write(path, json.dumps({'lan_duyet': log}, ensure_ascii=False, indent=2))
+    print('Đã chốt hồ sơ. Được phép chia batch và dịch.')
+
+
 def cmd_tao(a):
     root = Path(a.du_an)
     raw = chapters_in(root / 'raw')
@@ -210,6 +332,11 @@ def cmd_tao(a):
     if not new:
         print('Không có chương mới; manifest giữ nguyên.')
         return
+    require_approval(root)
+    problems = check_profile(root)  # raw gửi thêm sau khi duyệt thì nhật ký còn thiếu chương
+    if problems:
+        print('\n'.join('- ' + x for x in problems))
+        fail('hồ sơ chưa theo kịp raw: đọc chương mới, bổ sung hồ sơ rồi gửi người dùng duyệt lại')
     first = len(manifest['batches']) + 1
     for i in range(0, len(new), a.kich_thuoc):
         manifest['batches'].append(
@@ -231,7 +358,12 @@ def cmd_bat_dau(a):
     unfinished = [b['id'] for b in prior if b['status'] != 'done']
     if unfinished:
         fail(f'batch trước chưa xong: {unfinished}')
-    parts = [f'# Bối cảnh cho batch {a.batch:03d}\n\nMâu thuẫn thì ghi chú sau thắng ghi chú trước.']
+    require_approval(root)
+    profile = re.sub(r'^#', '###', (root / PROFILE).read_text(encoding='utf-8-sig').strip(), flags=re.M)
+    parts = [f'# Bối cảnh cho batch {a.batch:03d}\n\n'
+             'Tên, tuổi, quan hệ, xưng hô theo hồ sơ dưới đây; ghi chú batch không được đổi hồ sơ. '
+             'Các mục khác mâu thuẫn thì ghi chú sau thắng ghi chú trước.',
+             '## Hồ sơ người dùng đã duyệt\n\n' + profile]
     for b in prior:
         note = folder(root, b) / 'NOTES.md'
         if not note.is_file():
@@ -320,6 +452,8 @@ def main():
         p.set_defaults(fn=fn)
         return p
 
+    command('ho-so', cmd_ho_so)
+    command('chot-ho-so', cmd_chot_ho_so).add_argument('--xac-nhan', required=True)
     command('tao', cmd_tao).add_argument('--kich-thuoc', type=int, default=10)
     command('bat-dau', cmd_bat_dau).add_argument('--batch', type=int, required=True)
     command('danh-so', cmd_danh_so).add_argument('--chuong', type=int, required=True)

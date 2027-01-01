@@ -8,6 +8,7 @@
 
 - **Văn Việt tự nhiên:** bảng nhận diện và sửa câu convert, Hán Việt sai nghĩa, dẫn thoại lặp.
 - **Raw linh hoạt:** nhận nhiều bảng mã, bắt đầu từ chương bất kỳ, gửi thêm dần. Được gộp, tách đoạn; không được bỏ sót hay thêm ý.
+- **Chốt tên và xưng hô trước khi dịch:** với truyện dài, agent đọc hết raw, lập bảng nhân vật và quan hệ, chờ bạn duyệt rồi mới dịch.
 - **Truyện dài không lạc xưng hô:** chia batch, ghi chú batch trước được đưa vào batch sau.
 
 ## Cảnh nóng và giới hạn tuổi
@@ -47,7 +48,7 @@ Công cụ không tự nạp skill: dán khối trong [templates/AGENTS_MAU.md](
 
 ## Dùng
 
-Mở lại phiên agent rồi nói việc cần làm, ví dụ: "Dịch hop-raw/truyen.txt, chương 1–10" hoặc "Beta chương 5 theo RULESET". Quy trình đầy đủ ở [references/quy-trinh.md](references/quy-trinh.md).
+Mở lại phiên agent rồi nói việc cần làm, ví dụ: "Dịch hop-raw/truyen.txt, chương 1–10" hoặc "Beta chương 5 theo RULESET". Với truyện dài, agent sẽ gửi bạn bảng nhân vật và xưng hô để duyệt trước khi dịch chương đầu tiên. Quy trình đầy đủ ở [references/quy-trinh.md](references/quy-trinh.md).
 
 ## Nội dung
 
@@ -59,9 +60,17 @@ references/van-phong.md          văn phong thuần Việt
 references/xung-ho.md            tên, xưng hô, ngôi ba
 references/dinh-dang.md          định dạng file, dấu câu, gộp và tách đoạn
 scripts/tach_chuong.py           tách raw thành từng chương
-scripts/chia_batch.py            chia batch, kiểm bản dịch, liệt kê đoạn chưa dịch
+scripts/chia_batch.py            duyệt hồ sơ, chia batch, kiểm bản dịch, liệt kê đoạn chưa dịch
 scripts/cai_dat.py               cài skill
-templates/                       mẫu RULESET và AGENTS
+templates/                       mẫu hồ sơ nhân vật, RULESET và AGENTS
 ```
+
+## Thay đổi
+
+**1.1.0**
+
+- Thêm bước duyệt hồ sơ nhân vật, quan hệ, xưng hô (`HO_SO.md`) trước khi chia batch.
+- Thêm quy tắc xưng hô cho cặp chính hiện đại: gọi "anh" theo tuổi, không theo vai công/thụ.
+- Bộ đang dịch dở từ 1.0.0: phải lập và duyệt hồ sơ trước khi mở batch kế tiếp; batch đã xong giữ nguyên.
 
 Không đưa raw hay bản dịch có bản quyền vào repo công khai.

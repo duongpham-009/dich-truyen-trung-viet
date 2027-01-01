@@ -14,6 +14,8 @@ Nguyên tác: <tên Trung> của <tác giả>. File này ghi đè lên quy tắc
 
 ## Tên riêng
 
+(Tên, tuổi, xưng hô, ngôi ba chép từ `HO_SO.md` đã duyệt.)
+
 - 汉字 → Hán Việt (tên thật / biệt danh)
 
 ## Tuổi nhân vật
@@ -26,7 +28,7 @@ Nguyên tác: <tên Trung> của <tác giả>. File này ghi đè lên quy tắc
 
 ## Xưng hô
 
-- A → B: <xưng – gọi>, <phạm vi chương, hoàn cảnh>
+- A → B: <xưng – gọi>; B → A: <xưng – gọi>; <phạm vi chương, hoàn cảnh>
 
 ## Bảng nhân vật và ngôi ba
 

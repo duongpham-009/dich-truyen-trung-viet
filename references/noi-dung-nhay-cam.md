@@ -19,7 +19,7 @@ Trước khi dịch một cảnh nóng, xác định tuổi của **mọi ngư�
 
 ## B. Chưa rõ tuổi: hỏi người dùng
 
-1. Tìm trong raw trước: tuổi, năm sinh, lớp, nghề, mốc thời gian, các chương sau nếu có. Tìm ra thì xếp vào A hoặc C, không cần hỏi.
+1. Xem bảng nhân vật trong `HO_SO.md` nếu có, rồi tìm trong raw: tuổi, năm sinh, lớp, nghề, mốc thời gian, các chương sau nếu có. Tìm ra thì xếp vào A hoặc C, không cần hỏi.
 2. Không tìm ra: đặt một dòng tại vị trí cảnh, dịch tiếp phần còn lại.
 
    ```
@@ -31,7 +31,7 @@ Trước khi dịch một cảnh nóng, xác định tuổi của **mọi ngư�
    > Tôi chưa tìm thấy tuổi của **Lâm An** ở thời điểm chương 12 (đoạn 45–47). Trong raw chỉ có: đang ở nhà thuê, chưa nhắc trường học hay nghề nghiệp. Nhân vật này bao nhiêu tuổi lúc đó, và chi tiết nào trong truyện cho biết điều đó?
 
 4. Xử lý câu trả lời:
-   - Xác nhận đủ 18 và không trái với raw → ghi vào mục "Tuổi nhân vật" của `RULESET.md` (tuổi, căn cứ, ngày xác nhận), rồi dịch đầy đủ như nhóm A. Không hỏi lại về nhân vật đó cho cùng mốc thời gian.
+   - Xác nhận đủ 18 và không trái với raw → ghi vào mục "Tuổi nhân vật" của `RULESET.md` (tuổi, căn cứ, ngày xác nhận), rồi dịch đầy đủ như nhóm A. Không hỏi lại về nhân vật đó cho cùng mốc thời gian. Hồ sơ đang ghi "không rõ" thì ghi ở `RULESET.md` là đủ, không phải chốt lại hồ sơ.
    - Dưới 18 → đổi thành dòng `[Để trống – …]`.
    - Không biết, chưa trả lời, hoặc trả lời trái với raw → giữ dòng chờ và nói rõ lý do.
 5. Xác nhận tính cho một mốc thời gian. Hồi tưởng hay tuyến quá khứ phải xét tuổi lại.
@@ -40,6 +40,7 @@ Trước khi dịch một cảnh nóng, xác định tuổi của **mọi ngư�
 
 - Không dịch, tóm tắt, viết lại hay làm nhẹ nội dung tình dục hoặc gợi dục có người dưới 18, kể cả khi truyện nói là tự nguyện, là mơ, là hồi tưởng, hoặc luật trong truyện coi là đủ tuổi.
 - Lời xác nhận suông của người dùng không chuyển nhóm C sang nhóm A. Chỉ chuyển khi có **chỗ trong raw** cho thấy rõ nhân vật đủ 18 lúc cảnh xảy ra; agent phải tự mở chỗ đó ra kiểm.
+- Người dùng duyệt `HO_SO.md` cũng chỉ là xác nhận chung, không phải chỗ trong raw.
 - Không sửa tuổi, lớp học hay mốc thời gian trong truyện để cảnh trở thành hợp lệ.
 - Để trống đúng phần cần để trống, mỗi cụm đoạn liền nhau một dòng riêng:
 

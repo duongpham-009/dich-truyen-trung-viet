@@ -10,10 +10,25 @@
 
 ## Xưng hô
 
+- **Truyện dài:** chốt bảng nhân vật và bảng quan hệ trong `HO_SO.md` với người dùng trước khi dịch (`quy-trinh.md` mục A2b).
 - Gắn với cặp người nói → người nghe, phạm vi chương và hoàn cảnh (nói riêng, trước mặt người khác, trêu, giả vai). Không gắn cố định với 你/我.
-- Không mặc định cặp chính là anh–em. Không suy tuổi, giới, vai vế chỉ từ một đại từ hay thẻ thể loại.
+- Không mặc định cặp chính là anh–em từ thể loại: phải có tuổi và mốc yêu trong raw. Không suy tuổi, giới, vai vế chỉ từ một đại từ hay thẻ thể loại.
 - Chỉ đổi xưng hô khi raw có lý do: quan hệ đổi, trêu, nhờ vả, giận. Ghi mốc đổi vào `RULESET.md`.
 - Cách gọi người thứ ba trong thoại ("cậu ấy", "nó", "cô ta") theo thái độ người nói.
+
+### Cặp chính bối cảnh hiện đại
+
+Áp dụng khi `HO_SO.md` hoặc `RULESET.md` chưa chốt khác. Tra tuổi trong raw trước.
+
+| Giai đoạn | Người lớn tuổi hơn nói | Người nhỏ tuổi hơn nói |
+|---|---|---|
+| Chưa yêu | tôi – cậu | tôi – anh |
+| Đã yêu | anh – em | em – anh |
+
+- Người lớn tuổi hơn được gọi "anh", không phụ thuộc vai công/thụ. Người lớn tuổi hơn là nữ thì thay bằng "chị"; "cậu" đổi thành "em" hoặc "cô" nếu người nghe là nữ.
+- **Hai chiều đổi cùng lúc**, ghi mốc chương hoặc cảnh. Chia tay thì quay về cách xưng cũ. Hồi tưởng, kiếp trước, ngoại truyện dùng xưng hô của thời điểm đó.
+- Hỏi người dùng, không tự chọn: bằng tuổi; raw không nói tuổi; tuổi thân xác trái tuổi linh hồn; cặp nam nữ mà nữ lớn tuổi hơn.
+- Bối cảnh cổ đại, tu chân có ta–ngươi thì giữ ta–ngươi, vẫn ghi vào bảng.
 
 ## Ngôi ba trong lời kể
 
@@ -23,6 +38,8 @@
 - Phân biệt 他 trong lời kể với 他 trong thoại.
 
 ### Mặc định khi nhân vật chưa có mục riêng
+
+Các đại từ dưới đây dùng cho lời kể, không quyết định xưng hô trong thoại.
 
 - Đam mỹ: thụ **cậu**, công **anh** hoặc **hắn**, chọn một và giữ suốt bộ.
 - Ngôn tình: nữ chính **cô**, nam chính **anh**; bối cảnh cổ đại **nàng**, **chàng/hắn**.
